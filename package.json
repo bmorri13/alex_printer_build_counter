@@ -22,7 +22,7 @@
     "eslint-config-next": "15.5.31",
     "postcss": "^8.5.31",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^6.0.0"
   },
   "overrides": {
     "next": {
