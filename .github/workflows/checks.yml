@@ -1,0 +1,55 @@
+# Builds the image the way a merge does, starts it as locked down as the cluster runs it,
+# and opens the site in a browser. A merge publishes the image and homelab rolls it out,
+# so this is what stands between an update and the live site.
+name: Checks
+
+on:
+  pull_request:
+    # Everything the image is built from. The dependency agent counts a workflow as a
+    # check of a change only when its paths cover the files, so don't remove the filter.
+    paths:
+      - "src/**"
+      - "public/**"
+      - "*.json"
+      - "*.ts"
+      - "*.mjs"
+      - Dockerfile
+      - .dockerignore
+      - .github/scripts/check-site.sh
+      - .github/workflows/checks.yml
+
+# Runs the pull request's own code and its new dependencies: read-only, and no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Build and open the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Build the image
+        run: docker build -t site:ci .
+      # The same limits as the chart in homelab (infrastructure_tooling/alexprinter).
+      - name: Start it
+        run: |
+          docker run -d --name site -p 127.0.0.1:3000:3000 --user 1000:1000 \
+            --cap-drop ALL --security-opt no-new-privileges --memory 512m site:ci
+      - name: Open the site in a browser
+        run: .github/scripts/check-site.sh http://127.0.0.1:3000
+      - name: Container logs
+        if: failure()
+        run: docker logs --tail 80 site

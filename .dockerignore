@@ -48,3 +48,5 @@ LICENSE
 *.md
 *.mp4
 .github
+.factory
+renovate.json
