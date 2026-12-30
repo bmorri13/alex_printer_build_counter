@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>bmorri13/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "What draws the page comes apart from the weekly group, so the page gets looked at. eslint-config-next must match Next.js.",
+      "matchPackageNames": [
+        "next",
+        "eslint-config-next",
+        "react",
+        "react-dom",
+        "tailwindcss"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "Next.js, React and Tailwind"
+    },
+    {
+      "description": "Held on purpose: Tailwind 4 is a migration, and the Node.js types follow the Node.js version in the Dockerfile.",
+      "matchPackageNames": [
+        "tailwindcss",
+        "@types/node"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Held on purpose: typescript-eslint, which eslint-config-next brings, only supports TypeScript below 6.1. Lift this when it supports 7.",
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<6.1"
+    }
+  ]
+}
